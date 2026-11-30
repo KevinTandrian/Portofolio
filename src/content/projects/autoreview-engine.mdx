@@ -1,0 +1,85 @@
+---
+title: "Automated AI Code Review & PR Notifier (AutoReview Engine)"
+description: "Sistem orkestrasi otomatis berbasis n8n yang meninjau setiap Pull Request GitHub menggunakan Google Gemini AI, menyaring file noise, memposting ulasan terstruktur ke PR, dan mengirim notifikasi Discord berbasis risiko."
+date: "2026-11-30"
+tags: ["n8n", "GitHub Webhooks", "REST API", "Google Gemini AI", "Discord Webhook", "JavaScript", "Automation"]
+featured: true
+role: "Automation & AI Workflow Engineer"
+metrics: "First-Pass Review < 10s & Risk Alerts (🟢/🟡/🔴)"
+githubUrl: "https://github.com/KevinTandrian/AutoReview_Engine"
+demoUrl: ""
+coverImage: "/images/autoreview/n8n-workflow.png"
+---
+
+# Automated AI Code Review & PR Notifier (AutoReview Engine)
+
+Sistem otomasi *first-pass code review* berbasis **n8n** yang menganalisis setiap *Pull Request* (PR) di GitHub secara instan menggunakan **Google Gemini AI**, memposting ulasan terstruktur langsung ke halaman PR, dan mengirimkan notifikasi ringkas ke **Discord** dengan indikator warna tingkat risiko otomatis.
+
+---
+
+## 🎯 Solusi & Fitur Utama
+
+1. **Pemicu Otomatis & Filter Awal (GitHub Webhook):**
+   * Berjalan seketika saat PR dibuat (`opened`) atau diperbarui (`synchronize`) dengan respons webhook instan (*Respond Immediately*) agar tidak terkena *timeout* 10 detik dari GitHub.
+   * Otomatis mengabaikan *Draft PR* dan event non-relevan agar tidak membuang kuota API.
+2. **Noise & Token Guard (JavaScript Code Node):**
+   * Menyaring file non-kode seperti `.lock`, gambar, aset statis, dan file *minified* dari respons GitHub REST API.
+   * Menggabungkan *patch code diff* yang relevan dan membatasi panjang teks maksimal **15.000 karakter** agar efisien token dan aman terhadap batas *context window* LLM.
+3. **Analisis AI Terstruktur (Google Gemini AI):**
+   * Meninjau perubahan kode dari aspek **Bug & Logic**, **Security**, **Clean Code & Readability**, dan **Ringkasan Perubahan**.
+   * Menghasilkan ulasan Markdown yang konsisten beserta rekomendasi status: *Aman untuk Review Lanjutan*, *Perlu Perbaikan Minor*, atau *Perlu Perbaikan Kritis*.
+4. **Notifikasi Discord Berbasis Risiko & Keandalan (*Continue on Fail*):**
+   * Mengirim *embed* otomatis dengan warna dinamis berdasarkan hasil evaluasi AI: **🟢 Hijau** (Aman), **🟡 Oranye** (Perbaikan Minor), dan **🔴 Merah** (Perbaikan Kritis).
+   * Menggunakan pengaturan *Continue on Fail* sehingga kegagalan pengiriman notifikasi Discord tidak menggagalkan proses komentar utama di GitHub.
+
+---
+
+## 🏗️ Arsitektur Workflow (n8n)
+
+```text
+[GitHub PR Event]
+       │ (HTTP POST Webhook)
+       ▼
+[Webhook] ──► [IF: Filter Event & Non-Draft] ──(False)──► [Stop Workflow]
+                       │ (True)
+                       ▼
+           [HTTP Request: Fetch PR Files & Diff]
+                       │
+                       ▼
+           [Code: Filter Noise & Truncate 15k Chars]
+                       │
+                       ▼
+           [IF: Check Reviewable Changes] ──(False)──► [Stop Workflow]
+                       │ (True)
+                       ▼
+           [Basic LLM Chain + Google Gemini AI]
+                       │
+                       ▼
+           [HTTP Request: Post GitHub PR Comment]
+                       │
+                       ▼
+           [Discord Webhook Notification] (Continue on Fail)
+```
+
+---
+
+## 📸 Hasil Implementasi
+
+### 1. Kanvas Workflow n8n
+![Alur Workflow n8n AutoReview Engine](/images/autoreview/n8n-workflow.png)
+
+### 2. Komentar AI Otomatis di Pull Request GitHub
+![Komentar AI di GitHub Pull Request](/images/autoreview/github-pr-comment.png)
+
+### 3. Notifikasi Embed Discord Berbasis Risiko
+![Notifikasi Discord Berbasis Risiko](/images/autoreview/discord-notifications.png)
+
+---
+
+## 🛠️ Tech Stack & Alat
+
+* **Workflow Orchestration:** n8n (Webhook, IF, HTTP Request, Code, Basic LLM Chain)
+* **AI Model:** Google Gemini API
+* **Integrasi GitHub:** GitHub Webhooks & GitHub REST API
+* **Notifikasi:** Discord Incoming Webhook (Dynamic Color Embeds)
+* **Scripting:** JavaScript (Data Transformation, Diff Filtering & Token Guard)
