@@ -1,11 +1,26 @@
 import type { Metadata } from "next";
+import { Bricolage_Grotesque, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/navbar";
 import { I18nProvider } from "@/lib/i18n";
 import { Footer } from "@/components/footer";
 
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-display-next",
+  axes: ["wdth", "opsz"],
+});
+
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-body-next",
+  style: ["normal", "italic"],
+});
+
 export const metadata: Metadata = {
-  title: "Kevin Tandrian | Web Developer & IT Support Portfolio",
+  title: "Kevin Tandrian — Web Developer & IT Support",
   description:
     "Portfolio of Kevin Tandrian, Computer Science graduate from Universitas Atma Jaya Makassar. Specializing in Web Development (PHP, Laravel, TypeScript, Node.js), Deep Learning, and IT Support.",
   keywords: [
@@ -22,7 +37,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Kevin Tandrian", url: "https://github.com/KevinTandrian" }],
   openGraph: {
-    title: "Kevin Tandrian | Web Developer & IT Support",
+    title: "Kevin Tandrian — Web Developer & IT Support",
     description:
       "Lulusan Ilmu Komputer Universitas Atma Jaya Makassar. Web Development (Laravel, TypeScript, Node.js), Deep Learning, & IT Support.",
     url: "https://github.com/KevinTandrian",
@@ -38,8 +53,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className="scroll-smooth antialiased" suppressHydrationWarning>
-      <body className="min-h-screen flex flex-col bg-background text-foreground font-sans transition-colors duration-200 bg-[linear-gradient(to_right,rgba(128,128,128,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(128,128,128,0.06)_1px,transparent_1px)] bg-[size:32px_32px]">
+    <html
+      lang="id"
+      className={`scroll-smooth antialiased ${bricolage.variable} ${sourceSerif.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-screen flex flex-col bg-paper text-ink-2">
         <I18nProvider>
           <Navbar />
           <main className="flex-1">{children}</main>

@@ -2,9 +2,8 @@
 
 import { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n";
-import { Sun, Moon, Menu, X, ArrowUpRight } from "lucide-react";
+import { Sun, Moon, Menu, X } from "lucide-react";
 
 function subscribeTheme(callback: () => void) {
   window.addEventListener("storage", callback);
@@ -65,138 +64,142 @@ export function Navbar() {
   };
 
   const navLinks = [
-    { label: t("nav.home"), href: "/#" },
+    { label: t("nav.projects"), href: "/#projects" },
     { label: t("nav.services"), href: "/#services" },
     { label: t("nav.about"), href: "/#about" },
-    { label: t("nav.projects"), href: "/#projects" },
     { label: t("nav.certifications"), href: "/#certifications" },
     { label: t("nav.experience"), href: "/#experience" },
   ];
 
   return (
-    <header className="sticky top-4 z-50 w-full px-4 sm:px-6">
-      <div className="container mx-auto max-w-5xl">
-        <div className="flex h-14 sm:h-16 items-center justify-between px-4 sm:px-6 rounded-full bg-[#16382b] text-white shadow-xl border border-emerald-900/60 backdrop-blur-md">
-          {/* Brand Logo with golden badge icon */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500 text-slate-950 font-black text-sm shadow-xs transition-transform group-hover:scale-105">
-              K
-            </span>
-            <span className="font-bold tracking-tight text-sm sm:text-base text-white group-hover:text-amber-400 transition-colors">
-              Kevin<span className="text-amber-400 font-normal">.</span>
-            </span>
+    <header className="sticky top-0 z-300 w-full border-b border-rule bg-paper/95 backdrop-blur-sm">
+      <div className="container">
+        <div className="flex h-16 items-center justify-between gap-6">
+          {/* Masthead Wordmark */}
+          <Link
+            href="/"
+            aria-label="Kevin Tandrian Home"
+            className="editorial-label text-lg font-bold tracking-tight text-ink hover:text-accent editorial-control"
+          >
+            Kevin Tandrian
           </Link>
 
-          {/* Desktop Center Nav Links */}
-          <nav className="hidden lg:flex items-center gap-5">
+          {/* Desktop Masthead Links */}
+          <nav className="hidden lg:flex items-center gap-6" aria-label="Main navigation">
             {navLinks.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
-                className="text-xs font-medium text-emerald-100/80 hover:text-amber-400 transition-colors"
+                className="editorial-label text-sm text-ink-2 hover:text-ink underline-offset-4 hover:underline decoration-accent editorial-control"
               >
                 {link.label}
               </Link>
             ))}
           </nav>
 
-          {/* Desktop Right Actions */}
-          <div className="hidden sm:flex items-center gap-2">
-            {/* Theme Toggle Button */}
+          {/* Desktop Controls */}
+          <div className="hidden sm:flex items-center gap-3">
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label="Toggle theme"
-              className="h-8 w-8 rounded-full flex items-center justify-center text-emerald-100 hover:text-amber-400 hover:bg-emerald-900/50 transition-colors cursor-pointer"
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              className="editorial-control h-9 w-9 border border-rule flex items-center justify-center text-ink-2 hover:text-ink hover:border-ink cursor-pointer"
               title={isDark ? "Light Mode" : "Dark Mode"}
             >
-              {isDark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+              {isDark ? (
+                <Sun className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              )}
             </button>
 
-            {/* Bilingual Toggle Pill */}
             <button
               type="button"
               onClick={toggleLanguage}
-              className="h-8 px-2.5 rounded-full bg-emerald-900/40 border border-emerald-700/50 text-[11px] font-semibold text-emerald-100 hover:text-amber-400 transition-colors flex items-center gap-1 cursor-pointer"
+              aria-label="Switch language"
+              className="editorial-control editorial-label h-9 px-3 border border-rule text-xs text-ink-2 hover:text-ink hover:border-ink flex items-center gap-1.5 cursor-pointer"
               title="Switch Language"
             >
-              <span className={lang === "en" ? "text-amber-400 font-bold" : "text-emerald-200"}>EN</span>
-              <span className="text-emerald-400/40">/</span>
-              <span className={lang === "id" ? "text-amber-400 font-bold" : "text-emerald-200"}>ID</span>
+              <span className={lang === "en" ? "text-ink font-semibold" : "text-muted"}>EN</span>
+              <span className="text-rule-2">/</span>
+              <span className={lang === "id" ? "text-ink font-semibold" : "text-muted"}>ID</span>
             </button>
 
-            {/* Template-Inspired Contact Button */}
-            <Button asChild size="sm" className="rounded-full font-bold bg-white hover:bg-amber-400 text-slate-950 shadow-xs h-8 px-4 ml-1 transition-all">
-              <a
-                href="https://wa.me/6281342473119"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs"
-              >
-                {t("nav.cta")}
-                <ArrowUpRight className="h-3 w-3" />
-              </a>
-            </Button>
+            <a
+              href="https://wa.me/6281342473119"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="editorial-control editorial-label h-9 px-4 bg-ink text-paper hover:bg-accent hover:text-accent-ink inline-flex items-center text-sm"
+            >
+              {t("nav.cta")}
+            </a>
           </div>
 
-          {/* Mobile Actions */}
-          <div className="flex sm:hidden items-center gap-1.5">
+          {/* Mobile Controls */}
+          <div className="flex sm:hidden items-center gap-2">
             <button
               type="button"
               onClick={toggleLanguage}
-              className="h-7 px-2 rounded-full border border-emerald-700/60 text-[11px] font-semibold text-emerald-100"
+              aria-label="Switch language"
+              className="editorial-control editorial-label h-9 px-2.5 border border-rule text-xs text-ink"
             >
-              {lang.toUpperCase()}
+              {lang === "en" ? "EN" : "ID"}
             </button>
 
             <button
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle theme"
-              className="h-7 w-7 rounded-full flex items-center justify-center text-emerald-100"
+              className="editorial-control h-9 w-9 border border-rule flex items-center justify-center text-ink"
             >
-              {isDark ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5" />}
+              {isDark ? (
+                <Sun className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              )}
             </button>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Open menu"
-              className="h-7 w-7 rounded-full flex items-center justify-center text-emerald-100"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+              className="editorial-control h-9 w-9 border border-rule flex items-center justify-center text-ink"
             >
-              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              {mobileMenuOpen ? (
+                <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
 
-        {/* Mobile Dropdown Drawer */}
+        {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden mt-2 rounded-2xl border border-emerald-900/60 bg-[#16382b]/95 p-4 text-white shadow-2xl backdrop-blur-xl">
-            <div className="flex flex-col space-y-2.5">
+          <div className="lg:hidden border-t border-rule py-4">
+            <nav className="flex flex-col space-y-1" aria-label="Mobile navigation">
               {navLinks.map((link) => (
                 <Link
                   key={link.label}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-xs font-medium text-emerald-100/90 hover:text-amber-400 py-1"
+                  className="editorial-label text-sm text-ink-2 hover:text-ink py-2.5 border-b border-rule/60 editorial-control"
                 >
                   {link.label}
                 </Link>
               ))}
-              <div className="pt-2 border-t border-emerald-900/60">
-                <Button asChild size="sm" className="w-full rounded-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs">
-                  <a
-                    href="https://wa.me/6281342473119"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-1"
-                  >
-                    {t("nav.cta")} (WhatsApp)
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                </Button>
+              <div className="pt-3">
+                <a
+                  href="https://wa.me/6281342473119"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="editorial-control editorial-label w-full h-11 bg-accent text-accent-ink flex items-center justify-center text-sm"
+                >
+                  {t("nav.cta")}
+                </a>
               </div>
-            </div>
+            </nav>
           </div>
         )}
       </div>

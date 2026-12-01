@@ -1,44 +1,43 @@
 "use client";
 
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 export function ProjectBackBtn() {
   const { lang } = useLanguage();
   return (
-    <Button asChild variant="ghost" size="sm" className="-ml-3 text-muted-foreground hover:text-foreground">
-      <Link href="/#projects" className="inline-flex items-center gap-1.5">
-        <ArrowLeft className="h-4 w-4" />
-        {lang === "id" ? "Kembali ke Proyek" : "Back to Projects"}
-      </Link>
-    </Button>
+    <Link
+      href="/#projects"
+      className="editorial-control editorial-label inline-flex items-center gap-1.5 text-sm text-ink-2 hover:text-ink underline underline-offset-4 decoration-rule-2 hover:decoration-accent"
+    >
+      <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+      <span>{lang === "id" ? "Kembali ke Proyek" : "Back to Projects"}</span>
+    </Link>
   );
 }
 
 export function ProjectFooterNav() {
   const { lang } = useLanguage();
   return (
-    <footer className="mt-16 border-t border-border/50 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <Button asChild variant="ghost" size="sm">
-        <Link href="/#projects" className="inline-flex items-center gap-1.5">
-          <ArrowLeft className="h-4 w-4" />
-          {lang === "id" ? "Lihat Semua Proyek" : "View All Projects"}
-        </Link>
-      </Button>
+    <footer className="mt-16 border-t border-rule pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <Link
+        href="/#projects"
+        className="editorial-control editorial-label inline-flex items-center gap-1.5 text-sm text-ink-2 hover:text-ink underline underline-offset-4 decoration-rule-2 hover:decoration-accent"
+      >
+        <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+        <span>{lang === "id" ? "Lihat Semua Proyek" : "View All Projects"}</span>
+      </Link>
 
-      <Button asChild size="sm" className="rounded-full">
-        <a
-          href="https://wa.me/6281342473119"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1"
-        >
-          {lang === "id" ? "Diskusi via WhatsApp" : "Discuss on WhatsApp"}
-          <ArrowUpRight className="h-3.5 w-3.5" />
-        </a>
-      </Button>
+      <a
+        href="https://wa.me/6281342473119"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="editorial-control editorial-label h-10 px-5 bg-accent text-accent-ink hover:bg-ink hover:text-paper inline-flex items-center gap-1.5 text-sm"
+      >
+        <span>{lang === "id" ? "Diskusi via WhatsApp" : "Discuss on WhatsApp"}</span>
+        <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+      </a>
     </footer>
   );
 }

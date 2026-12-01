@@ -24,11 +24,11 @@ export const translations = {
     "nav.openToWork": "Siap Bekerja",
 
     // Hero
-    "hero.hello": "Hello There!",
+    "hero.hello": "Siap bekerja · Makassar",
     "hero.im": "Saya ",
     "hero.name": "Kevin Tandrian,",
     "hero.roleTitle": "Web Developer & IT Support",
-    "hero.basedIn": "Berbasis di Makassar, Indonesia.",
+    "hero.basedIn": "Berbasis di Makassar, Indonesia",
     "hero.summary": "Lulusan Ilmu Komputer Universitas Atma Jaya Makassar (IPK 3,83). Berfokus pada pengembangan aplikasi web (Laravel, TypeScript, Node.js) dan IT Support (hardware maintenance, dan troubleshooting).",
     "hero.ctaProjects": "Lihat Portofolio",
     "hero.ctaContact": "Hubungi Saya",
@@ -110,7 +110,7 @@ export const translations = {
     "contact.emailBtn": "Kirim Email",
 
     // Footer
-    "footer.rights": "Hak cipta dilindungi.",
+    "footer.rights": "Hak cipta dilindungi",
   },
   en: {
     // Nav
@@ -125,11 +125,11 @@ export const translations = {
     "nav.openToWork": "Open to Work",
 
     // Hero
-    "hero.hello": "Hello There!",
+    "hero.hello": "Open to work · Makassar",
     "hero.im": "I'm ",
     "hero.name": "Kevin Tandrian,",
     "hero.roleTitle": "Web Developer & IT Support",
-    "hero.basedIn": "Based in Makassar, Indonesia.",
+    "hero.basedIn": "Based in Makassar, Indonesia",
     "hero.summary": "Computer Science graduate from Universitas Atma Jaya Makassar (3.83 GPA). Focused on building web applications (Laravel, TypeScript, Node.js) and IT support (hardware maintenance, and troubleshooting).",
     "hero.ctaProjects": "View Projects",
     "hero.ctaContact": "Contact Me",
@@ -211,7 +211,7 @@ export const translations = {
     "contact.emailBtn": "Send an Email",
 
     // Footer
-    "footer.rights": "All rights reserved.",
+    "footer.rights": "All rights reserved",
   },
 };
 

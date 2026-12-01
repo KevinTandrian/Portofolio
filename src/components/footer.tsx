@@ -6,15 +6,21 @@ export function Footer() {
   const { t } = useLanguage();
 
   return (
-    <footer className="border-t border-border/40 py-8 text-center text-xs text-muted-foreground bg-muted/20">
-      <div className="container mx-auto max-w-5xl px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p>© 2025 Kevin Tandrian. {t("footer.rights")}</p>
-        <div className="flex items-center gap-4">
+    <footer className="border-t border-rule py-10 text-sm text-muted">
+      <div className="container flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div className="space-y-1">
+          <p className="editorial-label text-ink font-medium">Kevin Tandrian</p>
+          <p className="text-xs text-muted num">
+            Makassar, Indonesia, 2026. {t("footer.rights")}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-6 text-sm text-ink-2">
           <a
             href="https://github.com/KevinTandrian"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-foreground transition-colors"
+            className="hover:text-ink underline underline-offset-4 decoration-rule-2 hover:decoration-accent editorial-control"
           >
             GitHub
           </a>
@@ -22,13 +28,13 @@ export function Footer() {
             href="https://www.linkedin.com/in/kevin-tandrian/"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-foreground transition-colors"
+            className="hover:text-ink underline underline-offset-4 decoration-rule-2 hover:decoration-accent editorial-control"
           >
             LinkedIn
           </a>
           <a
             href="mailto:kevintandrian9@gmail.com"
-            className="hover:text-foreground transition-colors"
+            className="hover:text-ink underline underline-offset-4 decoration-rule-2 hover:decoration-accent editorial-control"
           >
             Email
           </a>
@@ -36,7 +42,7 @@ export function Footer() {
             href="https://wa.me/6281342473119"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-foreground transition-colors"
+            className="hover:text-ink underline underline-offset-4 decoration-rule-2 hover:decoration-accent editorial-control"
           >
             WhatsApp
           </a>

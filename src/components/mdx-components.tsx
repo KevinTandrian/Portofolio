@@ -32,15 +32,15 @@ export const mdxComponents = {
   ),
   p: ({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) => (
     <p
-      className={cn("leading-7 text-muted-foreground [&:not(:first-child)]:mt-4", className)}
+      className={cn("leading-7 text-ink-2 text-justify [&:not(:first-child)]:mt-4", className)}
       {...props}
     />
   ),
   ul: ({ className, ...props }: React.HTMLAttributes<HTMLUListElement>) => (
-    <ul className={cn("my-4 ml-6 list-disc space-y-2 text-muted-foreground", className)} {...props} />
+    <ul className={cn("my-4 ml-6 list-disc space-y-2 text-ink-2 text-justify", className)} {...props} />
   ),
   ol: ({ className, ...props }: React.HTMLAttributes<HTMLOListElement>) => (
-    <ol className={cn("my-4 ml-6 list-decimal space-y-2 text-muted-foreground", className)} {...props} />
+    <ol className={cn("my-4 ml-6 list-decimal space-y-2 text-ink-2 text-justify", className)} {...props} />
   ),
   li: ({ className, ...props }: React.HTMLAttributes<HTMLLIElement>) => (
     <li className={cn("leading-relaxed", className)} {...props} />
