@@ -1,0 +1,35 @@
+---
+title: "Rustory : Rust-Based Codebase Intelligence Platform"
+description: "A Rust-based codebase intelligence platform (Axum, Tantivy, Tree-sitter) and Next.js frontend I built to index repositories, parse structure, and answer questions with verified citations."
+date: "2026-12-02"
+tags: ["Rust", "Axum", "Tokio", "Tantivy", "Tree-sitter", "PostgreSQL", "Next.js", "TypeScript", "React Flow", "Gemini API"]
+featured: true
+role: "Full-Stack & Systems Engineer"
+metrics: "Tantivy + Tree-sitter + Verified Citations"
+githubUrl: "https://github.com/KevinTandrian/Rustory"
+demoUrl: ""
+coverImage: ""
+---
+
+I built **Rustory** as an MVP prototype to make it easier to trace project structure, symbol relationships, and function context when opening an unfamiliar codebase for the first time. I wanted a code Q&A assistant whose answers always rely on verified citations from the repository itself rather than language-model guesses, alongside an **Understand Mode** for developers and learners.
+
+## Technical Decisions and Security Challenges
+
+For the core processing, I chose **Rust** with **Axum** and **Tokio**, separating the **Backend API** (`backend/api`) and the **Indexing Worker** (`backend/worker`). On the frontend, I used **Next.js**, **TypeScript**, and **React Flow** to display the code explorer and Q&A workflow.
+
+One area that needed strict handling was accepting and extracting user repository ZIP archives. If left unchecked, uploaded archives can introduce *ZIP slip*, unsafe *symlinks*, or *ZIP bombs*. In `repomind-ingestion`, I enforced archive limits: a **25 MB** max ZIP size, **2,000** max entries, **100 MB** total extracted size, and **1 MB** per text file. I also added a heuristic *secret* filter, skipped directories like `node_modules` and `.env` files, ensured the system never executes scripts or builds from imported repos, and added **24-hour** retention cleanup with per-session isolation (`x-session-id` and `project_id`).
+
+For search and structural understanding, I combined **Tree-sitter** and **Tantivy**:
+* **Tree-sitter** extracts symbols and import relations structurally (currently supporting **Rust** and **TypeScript/JavaScript**, while other text languages are indexed as plain text).
+* **Tantivy** handles atomic lexical indexing per project so both exact-text and natural-language queries stay fast.
+* **PostgreSQL 16** stores only metadata (`projects`, `index_jobs`, `code_files`, `symbols`, `relations`, `code_chunks`, `conversations`, `messages`, `citations`) without duplicating source code into the database.
+
+On the AI side (`backend/crates/llm`), I built an adapter that defaults to `MockLlmProvider` for zero-cost local development and testing, and switches to `GeminiProvider` (via `GEMINI_API_KEY`) when using **Gemini API**. Every AI response goes through `validate_citations` to prevent unsupported claims about files that are not in the index.
+
+## Testing and What I Learned
+
+I tested the core crates with `cargo test --workspace`, covering `repomind-ingestion` (ZIP slip prevention and archive limits), `repomind-indexer` (Tree-sitter symbol extraction and Tantivy search), and `repomind-llm` (citation validation and `deeper` mode).
+
+From this project, I learned how to design a safe archive ingestion pipeline from the ground up, separate relational metadata from text search indexes, and keep LLM answers tied to real evidence in the codebase.
+
+**Tech stack:** Rust, Axum, Tokio, Tantivy, Tree-sitter, PostgreSQL 16, Docker, Next.js, TypeScript, React Flow, and Gemini API.

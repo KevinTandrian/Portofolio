@@ -1,0 +1,30 @@
+---
+title: "Badminton Court Booking System (REST API)"
+description: "A backend REST API I designed with Node.js, TypeScript, and PostgreSQL to handle badminton court bookings without double-booking conflicts."
+date: "2026-10-29"
+tags: ["Node.js", "TypeScript", "Express", "PostgreSQL", "JWT", "Docker", "Vitest", "GitHub Actions", "REST API"]
+featured: true
+role: "Backend & Systems Developer"
+metrics: "Concurrency Lock & Zero Double Booking"
+githubUrl: "https://github.com/KevinTandrian/booking-badminton"
+demoUrl: ""
+coverImage: "/projects/badminton.png"
+---
+
+I built this **RESTful API** backend service to handle badminton court booking operations, specifically to prevent *double booking* when multiple users try to reserve the same court and time slot at the exact same moment.
+
+## Technical Decisions and How I Solved Concurrency
+
+I chose **Node.js**, **TypeScript**, and **Express.js** for the API layer to keep data types consistent across modules, paired with **PostgreSQL** for relational storage.
+
+The hardest part was preventing *race conditions*. If schedule checks only happen in application code, two requests arriving in the same second can both pass validation and create two reservations for one slot. To solve this, I implemented atomic database transactions and *database locking* directly at the **PostgreSQL** level. When concurrent requests hit the same court and time slot, only one transaction commits while the other is cleanly rejected.
+
+For access control, I separated **Customer** and **Admin** permissions using **RBAC**. Customers can browse available schedules by date and hour, while Admins manage court listings, operating hours, rental rates, and reservation statuses. Authentication and password security rely on **JSON Web Tokens (JWT)** and **bcrypt**.
+
+To make sure code changes would not break booking logic, I wrote unit and integration tests using **Vitest** and **Supertest**, including concurrent *double-booking* rejection tests and input schema validation. I containerized the services with **Docker** and Docker Compose so development and production environments stay consistent, and set up **GitHub Actions** to run linting, automated tests, and build checks on every push or pull request.
+
+## Closing
+
+From this project, I learned that protecting data integrity in a booking system cannot rely on application-level checks alone—transaction locking in the database and testing concurrent scenarios early help keep the system reliable.
+
+**Tech stack:** Node.js, TypeScript, Express.js, PostgreSQL, JWT, bcrypt, Vitest, Supertest, Docker, Docker Compose, GitHub Actions, and Git.

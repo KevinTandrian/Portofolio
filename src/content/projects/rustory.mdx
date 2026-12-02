@@ -1,0 +1,35 @@
+---
+title: "Rustory : Platform Intelijen Codebase Berbasis Rust"
+description: "Platform intelijen codebase berbasis Rust (Axum, Tantivy, Tree-sitter) dan Next.js yang membantu memahami repositori lewat indeks leksikal, parsing struktural, dan jawaban AI bersitasi terverifikasi."
+date: "2026-12-02"
+tags: ["Rust", "Axum", "Tokio", "Tantivy", "Tree-sitter", "PostgreSQL", "Next.js", "TypeScript", "React Flow", "Gemini API"]
+featured: true
+role: "Full-Stack & Systems Engineer"
+metrics: "Tantivy + Tree-sitter + Verified Citations"
+githubUrl: "https://github.com/KevinTandrian/Rustory"
+demoUrl: ""
+coverImage: ""
+---
+
+Saya membangun **Rustory** sebagai prototipe MVP untuk membantu menelusuri struktur proyek, relasi antar-simbol, dan konteks fungsi saat pertama kali membuka sebuah codebase. Saya ingin asisten tanya-jawab kode yang jawabannya selalu bertumpu pada sitasi terverifikasi dari isi repositori, bukan sekadar tebakan model bahasa, sekaligus menyediakan **Mode Belajar (*Understand Mode*)** bagi developer dan pembelajar.
+
+## Keputusan Teknis dan Tantangan Keamanan
+
+Untuk bagian inti pemrosesan, saya memilih **Rust** dengan **Axum** dan **Tokio**, memisahkan **Backend API** (`backend/api`) dan **Indexing Worker** (`backend/worker`). Bagian antarmukanya saya bangun menggunakan **Next.js**, **TypeScript**, dan **React Flow** untuk menampilkan eksplorasi kode serta alur tanya-jawab.
+
+Salah satu bagian yang perlu dijaga ketat adalah proses menerima dan mengekstrak arsip ZIP repositori pengguna. Jika ditangani sembarangan, file ZIP bisa membawa celah *ZIP slip*, *symlink* berbahaya, atau *ZIP bomb*. Di `repomind-ingestion`, saya menerapkan validasi arsip yang ketat: membatasi ukuran ZIP maksimal **25 MB**, maksimal **2.000 entri**, total hasil ekstrak **100 MB**, dan **1 MB** per file teks. Saya juga memasang filter *secret* heuristik, mengabaikan folder seperti `node_modules` atau file `.env`, memastikan sistem tidak pernah mengeksekusi skrip atau build dari repo yang diimpor, serta menambahkan pembersihan retensi **24 jam** dan isolasi per sesi lokal (`x-session-id` dan `project_id`).
+
+Untuk pencarian dan pemahaman struktur kode, saya memadukan **Tree-sitter** dan **Tantivy**:
+* **Tree-sitter** mengekstrak simbol dan relasi impor secara struktural (saat ini mendukung **Rust** dan **TypeScript/JavaScript**, sementara bahasa teks lain diindeks sebagai teks biasa).
+* **Tantivy** menangani indeks leksikal secara atomik per proyek agar pencarian teks maupun kueri *natural-language* tetap cepat.
+* **PostgreSQL 16** saya gunakan khusus untuk menyimpan metadata (`projects`, `index_jobs`, `code_files`, `symbols`, `relations`, `code_chunks`, `conversations`, `messages`, `citations`) tanpa menduplikasi isi *source code* ke database.
+
+Di sisi AI (`backend/crates/llm`), saya membuat adapter agar sistem bisa memakai `MockLlmProvider` secara default saat pengembangan atau pengujian tanpa biaya, lalu beralih ke `GeminiProvider` (via `GEMINI_API_KEY`) saat membutuhkan **Gemini API**. Setiap jawaban AI melewati fungsi `validate_citations` untuk mencegah klaim tanpa bukti dari file yang benar-benar ada di indeks.
+
+## Pengujian dan Hal yang Saya Pelajari
+
+Saya menguji setiap crate inti menggunakan `cargo test --workspace`, mencakup `repomind-ingestion` (pencegahan *ZIP slip* dan batas arsip), `repomind-indexer` (ekstraksi simbol Tree-sitter dan pencarian Tantivy), serta `repomind-llm` (validasi sitasi dan mode `deeper`).
+
+Dari proyek ini, saya belajar bagaimana merancang pipeline pemrosesan arsip yang aman sejak tahap *ingestion*, memisahkan penyimpanan metadata relasional dari indeks teks, serta menjaga agar jawaban LLM tetap terikat pada bukti nyata di dalam kode.
+
+**Tech stack yang digunakan:** Rust, Axum, Tokio, Tantivy, Tree-sitter, PostgreSQL 16, Docker, Next.js, TypeScript, React Flow, dan Gemini API.

@@ -1,6 +1,6 @@
 ---
 title: "Sistem Pemesanan Lapangan Bulutangkis (Booking Badminton REST API)"
-description: "Backend REST API berkinerja tinggi untuk reservasi lapangan bulutangkis dengan proteksi double booking konkuren, PostgreSQL, JWT auth, dan CI/CD otomatis."
+description: "Backend REST API yang saya rancang dengan Node.js, TypeScript, dan PostgreSQL untuk menangani pemesanan lapangan bulutangkis tanpa risiko double booking."
 date: "2026-10-29"
 tags: ["Node.js", "TypeScript", "Express", "PostgreSQL", "JWT", "Docker", "Vitest", "GitHub Actions", "REST API"]
 featured: true
@@ -11,36 +11,20 @@ demoUrl: ""
 coverImage: "/projects/badminton.png"
 ---
 
-# Sistem Pemesanan Lapangan Bulutangkis (Booking Badminton REST API)
+Saya membangun layanan backend **RESTful API** ini untuk menangani operasional pemesanan lapangan bulutangkis, terutama untuk mencegah *double booking* ketika beberapa pengguna memesan lapangan dan jam yang sama secara bersamaan.
 
-Layanan backend **RESTful API** siap produksi (*production-grade*) yang dirancang khusus untuk memfasilitasi operasional sistem reservasi lapangan olahraga bulutangkis secara akurat, aman, dan tahan terhadap lonjakan permintaan bersamaan.
+## Keputusan Teknis dan Cara Mengatasi Masalah
 
----
+Saya memilih **Node.js**, **TypeScript**, dan **Express.js** sebagai fondasi API agar tipe data antar-*layer* lebih terjaga, lalu memasangkannya dengan **PostgreSQL** untuk urusan penyimpanan relasional.
 
-## 🎯 Solusi & Fitur Utama
+Bagian yang paling menantang adalah mencegah *race condition*. Jika pengecekan jadwal hanya dilakukan di level kode aplikasi, dua permintaan yang masuk pada detik yang sama tetap bisa lolos dan mencatat dua reservasi untuk satu slot yang sama. Untuk mengatasinya, saya menerapkan transaksi database atomik dan mekanisme *database locking* langsung di tingkat **PostgreSQL**. Dengan cara ini, ketika ada permintaan bersamaan untuk slot waktu dan lapangan yang sama, hanya satu transaksi yang diizinkan selesai sementara yang lain ditolak dengan rapi.
 
-1. **Pencegahan Double Booking Konkuren (Race Condition Prevention):**
-   * Mengimplementasikan transaksi database atomik dan mekanisme penguncian (*database locking*) di tingkat PostgreSQL.
-   * Menjamin bahwa ketika beberapa pengguna memesan slot waktu dan lapangan yang sama pada detik yang bersamaan, hanya satu transaksi yang valid dan berhasil, tanpa ada duplikasi reservasi.
-2. **Katalog & Manajemen Jadwal Lapangan:**
-   * Memungkinkan pelanggan melihat ketersediaan jadwal lapangan secara terstruktur per tanggal dan jam.
-   * Panel admin untuk mengelola daftar lapangan, jam operasional, tarif sewa, dan status reservasi.
-3. **Autentikasi & Otorisasi Berbasis Peran (RBAC):**
-   * Pengamanan endpoint menggunakan **JSON Web Tokens (JWT)** dan enkripsi kata sandi menggunakan **bcrypt**.
-   * Pemisahan hak akses antara Pelanggan (*Customer*) dan Pengelola (*Admin*).
-4. **Pengujian Menyeluruh (Automated Testing):**
-   * Unit testing dan integration testing menggunakan **Vitest** dan **Supertest** untuk memverifikasi reliabilitas API endpoints, validasi skema input, serta skenario penolakan double booking.
-5. **Kontainerisasi & CI/CD:**
-   * Diisolasi menggunakan **Docker** dan Docker Compose untuk konsistensi lingkungan pengembangan (*development*) dan produksi.
-   * Pipeline **GitHub Actions** untuk otomatisasi linting, pengujian otomatis, dan *build verification* pada setiap push/pull request.
+Di sisi pengelolaan akses, saya memisahkan peran antara Pelanggan (*Customer*) dan Pengelola (*Admin*) menggunakan **RBAC**. Pelanggan dapat melihat ketersediaan jadwal per tanggal dan jam, sedangkan Admin mengelola daftar lapangan, jam operasional, tarif sewa, serta status reservasi. Untuk keamanannya, saya mengandalkan **JSON Web Tokens (JWT)** dan enkripsi kata sandi dengan **bcrypt**.
 
----
+Agar perubahan kode tidak merusak logika reservasi yang sudah berjalan, saya menulis *unit testing* dan *integration testing* memakai **Vitest** dan **Supertest**, termasuk menguji langsung skenario penolakan *double booking* dan validasi skema input. Seluruh layanan kemudian saya bungkus menggunakan **Docker** dan Docker Compose supaya lingkungan *development* dan produksi konsisten, lalu saya hubungkan ke **GitHub Actions** untuk menjalankan linting, pengujian otomatis, dan verifikasi *build* setiap kali ada *push* atau *pull request*.
 
-## 🛠️ Tech Stack & Alat
+## Penutup
 
-* **Runtime & Bahasa:** Node.js, TypeScript
-* **Web Framework:** Express.js
-* **Database & ORM:** PostgreSQL (Relational Integrity, Atomic Transactions)
-* **Keamanan & Autentikasi:** JWT (JSON Web Tokens), bcrypt
-* **Testing:** Vitest, Supertest
-* **DevOps & Tooling:** Docker, Docker Compose, GitHub Actions, Git
+Dari proyek ini, saya belajar bahwa menjaga integritas data pada sistem reservasi tidak cukup hanya mengandalkan validasi di sisi aplikasi—penguncian transaksi di level database dan pengujian skenario konkuren sejak awal membantu menjaga keandalan sistem.
+
+**Tech stack yang digunakan:** Node.js, TypeScript, Express.js, PostgreSQL, JWT, bcrypt, Vitest, Supertest, Docker, Docker Compose, GitHub Actions, dan Git.

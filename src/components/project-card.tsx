@@ -10,7 +10,9 @@ interface ProjectCardProps {
 }
 
 export function ProjectCard({ project }: ProjectCardProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const title = lang === "en" && project.titleEn ? project.titleEn : project.title;
+  const description = lang === "en" && project.descriptionEn ? project.descriptionEn : project.description;
 
   return (
     <article className="group py-8 border-b border-rule grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -30,12 +32,12 @@ export function ProjectCard({ project }: ProjectCardProps) {
             href={`/projects/${project.slug}`}
             className="hover:text-accent underline-offset-4 group-hover:underline decoration-accent editorial-control"
           >
-            {project.title}
+            {title}
           </Link>
         </h3>
 
         <p className="editorial-standfirst text-base leading-relaxed text-justify max-w-[60ch]">
-          {project.description}
+          {description}
         </p>
 
         <div className="flex flex-wrap gap-2 pt-1">

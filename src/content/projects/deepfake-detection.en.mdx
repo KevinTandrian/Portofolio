@@ -1,0 +1,30 @@
+---
+title: "Deepfake Video Detection Based on Spatiotemporal Modeling Using ConvNeXt and Temporal Transformer"
+description: "My undergraduate thesis at Universitas Atma Jaya Makassar building an early-screening tool for deepfake video detection with an average 0.9238 cross-dataset AUC."
+date: "2026-10-01"
+tags: ["Deep Learning", "PyTorch", "ConvNeXt", "Transformers", "FFT", "DANN", "Computer Vision"]
+featured: true
+role: "Lead Researcher & ML Engineer"
+metrics: "0.9238 AUC Cross-Dataset"
+githubUrl: "https://github.com/KevinTandrian/deepfake_project"
+demoUrl: ""
+coverImage: "/projects/deepfake.png"
+---
+
+This project is my **Undergraduate Thesis** in Computer Science at Universitas Atma Jaya Makassar. I worked on it because journalists and *fact-checkers* need an *early screening* tool to verify short-to-medium videos—not only accurate on benchmarks, but also calibrated and paired with explanations that non-technical users can read.
+
+## Technical Decisions and Research Challenges
+
+A major challenge in deepfake detection is that a model trained on one dataset often drops in accuracy when tested on videos from different generators or social-media compression. To handle that, I designed a *multi-domain hybrid* architecture using **PyTorch**, **Torchvision**, **OpenCV**, **NumPy**, and **SciPy**, trained on an **NVIDIA GeForce RTX 4050 Laptop GPU (CUDA 12.x)** on Windows 11.
+
+I structured the pipeline into five stages:
+
+1. **Face Extraction (Preprocessing):** I used GPU-accelerated **MTCNN**. Because face detection often fails under extreme lighting, sharp angles, or fast motion, I added a *Fallback & Relaxed Detection* mechanism to keep frame extraction stable.
+2. **Spatial and Frequency Branches:** To capture facial textures and visual artifacts per frame, I fine-tuned **ConvNeXt-Small** (`convnext_small.fb_in22k_ft_in1k`) pre-trained on ImageNet-22k. Since generator traces often slip past spatial features alone, I added a frequency branch using **Fast Fourier Transform (FFT) 2D Log-Magnitude** and a **3D Convolutional Neural Network** to detect high-frequency anomalies and spectral distortions.
+3. **Temporal Modeling:** Because video is more than isolated frames, I used a **3-Layer Transformer Encoder** with *Positional Embedding* and a *CLS Token* to track frame-to-frame motion consistency, eye blinking, and micro-expressions over time.
+4. **Cross-Domain Generalization:** To reduce performance drops across datasets, I applied a **Domain-Adversarial Neural Network (DANN)** with a **Gradient Reversal Layer (GRL)** and trained across four benchmark datasets: **Celeb-DF**, **FaceForensics++ (FF++)**, **FaceShifter**, and **DFDC**, encouraging *domain-invariant* feature representations.
+5. **Calibration and Explanation:** Raw neural network probabilities are often overconfident. I applied **Temperature Scaling (T = 4.2892)** to calibrate confidence scores, combined it with a **Rule-Based Expert System** to filter *false positives*, and built a **Dynamic Indonesian Wording Generator** so the final output reads clearly in Indonesian for journalists.
+
+## Results and What I Learned
+
+In *cross-dataset evaluation*, the model achieved an **average AUC score of 0.9238** and held up well against social-media compression, resolution changes, and visual *noise*. From this research, I learned that combining spatial, frequency, and temporal signals—and calibrating probabilities before presenting them to users—helps the model stay steady compared to optimizing for a single dataset alone.

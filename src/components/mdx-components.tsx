@@ -79,7 +79,7 @@ export const mdxComponents = {
   pre: ({ className, ...props }: React.HTMLAttributes<HTMLPreElement>) => (
     <pre
       className={cn(
-        "my-4 overflow-x-auto rounded-lg border border-border bg-muted/60 p-4 font-mono text-sm leading-relaxed text-foreground",
+        "my-4 overflow-x-auto border border-rule bg-paper-2 p-4 font-mono text-sm leading-relaxed text-ink [&>code]:text-inherit",
         className
       )}
       {...props}
@@ -88,7 +88,7 @@ export const mdxComponents = {
   code: ({ className, ...props }: React.HTMLAttributes<HTMLElement>) => (
     <code
       className={cn(
-        "rounded bg-muted px-1.5 py-0.5 font-mono text-sm font-medium text-foreground",
+        "font-mono text-[0.92em] font-medium text-ink",
         className
       )}
       {...props}

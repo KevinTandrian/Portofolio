@@ -1,0 +1,68 @@
+---
+title: "Automated AI Code Review & PR Notifier (AutoReview Engine)"
+description: "An n8n automation workflow I built to run first-pass code reviews on GitHub Pull Requests using Google Gemini AI and send risk-based Discord notifications."
+date: "2026-11-30"
+tags: ["n8n", "GitHub Webhooks", "REST API", "Google Gemini AI", "Discord Webhook", "JavaScript", "Automation"]
+featured: true
+role: "Automation & AI Workflow Engineer"
+metrics: "First-Pass Review < 10s & Risk Alerts (🟢/🟡/🔴)"
+githubUrl: "https://github.com/KevinTandrian/AutoReview_Engine"
+demoUrl: ""
+coverImage: "/images/autoreview/n8n-workflow.png"
+---
+
+I built this workflow because doing the initial check on every GitHub *Pull Request* (PR) often takes extra time before the main review even starts. I wanted an automated *first-pass code review* step that reads code changes right away, posts structured notes on the PR page, and sends a summary to Discord without manual checking.
+
+## Technical Decisions and Challenges
+
+I wired the flow in **n8n** using `Webhook`, `IF`, `HTTP Request`, `Code`, and `Basic LLM Chain` connected to **Google Gemini AI**.
+
+The first constraint I had to handle was GitHub Webhook's 10-second timeout limit. Since AI analysis can take longer than simply receiving a payload, I configured the `Webhook` node to respond immediately (*Respond Immediately*) as soon as an event arrives. I also added a filter in the `IF` node so the workflow only runs on `opened` or `synchronize` PR events, and stops right away for *Draft PRs* to avoid wasting API quota.
+
+The next challenge was the size of the *code diff* returned by the GitHub REST API, which often grows because of non-code files. Inside a JavaScript `Code` node, I filtered out `.lock` files, images, static assets, and *minified* files. I then merged the remaining relevant *patch code diffs* and capped the text at **15,000 characters** to keep token usage low and stay within the LLM context window.
+
+For the review output, I instructed **Google Gemini AI** to examine four areas: **Bug & Logic**, **Security**, **Clean Code & Readability**, and **Summary of Changes**. The output is formatted as consistent Markdown with one of three status labels: *Aman untuk Review Lanjutan*, *Perlu Perbaikan Minor*, or *Perlu Perbaikan Kritis*.
+
+At the end of the flow, the review is posted back to the PR via the GitHub REST API, then forwarded to a **Discord Incoming Webhook** with dynamic embed colors (**🟢 Green**, **🟡 Orange**, or **🔴 Red**). I enabled *Continue on Fail* on the Discord node so a notification failure never blocks the main comment on GitHub.
+
+```text
+[GitHub PR Event]
+       │ (HTTP POST Webhook)
+       ▼
+[Webhook] ──► [IF: Filter Event & Non-Draft] ──(False)──► [Stop Workflow]
+                       │ (True)
+                       ▼
+           [HTTP Request: Fetch PR Files & Diff]
+                       │
+                       ▼
+           [Code: Filter Noise & Truncate 15k Chars]
+                       │
+                       ▼
+           [IF: Check Reviewable Changes] ──(False)──► [Stop Workflow]
+                       │ (True)
+                       ▼
+           [Basic LLM Chain + Google Gemini AI]
+                       │
+                       ▼
+           [HTTP Request: Post GitHub PR Comment]
+                       │
+                       ▼
+           [Discord Webhook Notification] (Continue on Fail)
+```
+
+## Implementation Results
+
+### 1. n8n Workflow Canvas
+![AutoReview Engine n8n Workflow](/images/autoreview/n8n-workflow.png)
+
+### 2. Automated AI Comment on GitHub Pull Request
+![AI Comment on GitHub Pull Request](/images/autoreview/github-pr-comment.png)
+
+### 3. Risk-Based Discord Embed Notification
+![Risk-Based Discord Notification](/images/autoreview/discord-notifications.png)
+
+## Closing
+
+Through this project, I learned how to keep automation resilient against webhook timeout limits, control payload size before sending it to an LLM, and isolate secondary notification failures so the core GitHub workflow stays intact.
+
+**Tech stack:** n8n, Google Gemini API, GitHub Webhooks, GitHub REST API, Discord Incoming Webhook, and JavaScript.

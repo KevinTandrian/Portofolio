@@ -1,6 +1,6 @@
 ---
-title: "Sistem Deteksi Video Deepfake Berbasis Spasial-Frekuensi dan Temporal Transformer"
-description: "Alat bantu early screening otomatis bagi jurnalis untuk memverifikasi keaslian video pendek/menengah secara presisi, terkalibrasi, dan memiliki explainable UI."
+title: "Deteksi Video Deepfake Berbasis Pemodelan Spatiotemporal Menggunakan ConvNeXt dan Temporal Transformer"
+description: "Penelitian skripsi saya di Universitas Atma Jaya Makassar untuk membangun alat early screening video deepfake dengan rata-rata skor AUC 0.9238 lintas dataset."
 date: "2026-10-01"
 tags: ["Deep Learning", "PyTorch", "ConvNeXt", "Transformers", "FFT", "DANN", "Computer Vision"]
 featured: true
@@ -11,59 +11,20 @@ demoUrl: ""
 coverImage: "/projects/deepfake.png"
 ---
 
-# Sistem Deteksi Video Deepfake Berbasis Spasial-Frekuensi dan Temporal Transformer dengan Pengambil Keputusan Terkalibrasi untuk Verifikasi Jurnalistik
+Proyek ini adalah **Penelitian Tugas Akhir / Skripsi Sarjana Komputer** saya di Universitas Atma Jaya Makassar. Saya mengerjakannya karena jurnalis dan pemeriksa fakta (*fact-checkers*) membutuhkan alat bantu *early screening* untuk mengecek keaslian video berdurasi pendek hingga menengah—bukan hanya akurat secara angka, tetapi juga terkalibrasi dan punya penjelasan hasil yang bisa dipahami pengguna non-teknis.
 
-Proyek ini merupakan **Penelitian Tugas Akhir / Skripsi Sarjana Komputer** saya di Universitas Atma Jaya Makassar.
+## Keputusan Teknis dan Tantangan Penelitian
 
----
+Kesulitan utama dalam deteksi deepfake adalah model yang dilatih pada satu jenis dataset sering mengalami penurunan akurasi saat diuji pada video dari generator atau kompresi media sosial yang berbeda. Karena itu, saya merancang arsitektur *multi-domain hybrid* dengan **PyTorch**, **Torchvision**, **OpenCV**, **NumPy**, dan **SciPy**, yang dilatih pada **NVIDIA GeForce RTX 4050 Laptop GPU (CUDA 12.x)** di Windows 11.
 
-## 🎯 Tujuan Utama
+Alur pemrosesannya saya bagi ke dalam beberapa tahap:
 
-Menyediakan alat bantu *early screening* otomatis bagi jurnalis dan pemeriksa fakta (*fact-checkers*) untuk memverifikasi keaslian rekaman video berdurasi pendek hingga menengah secara presisi, terkalibrasi, serta dilengkapi penjelasan hasil (*explainable UI*) yang intuitif.
+1. **Ekstraksi Wajah (*Preprocessing*):** Saya memakai **MTCNN** yang diakselerasi GPU. Di lapangan, deteksi wajah sering gagal saat frame mengalami pencahayaan ekstrem, sudut ekstrem, atau gerakan cepat, jadi saya menambahkan mekanisme *Fallback & Relaxed Detection* agar proses ekstraksi tetap stabil.
+2. **Cabang Spasial dan Frekuensi:** Untuk membaca tekstur wajah dan artefak visual per frame, saya mem-*fine-tune* **ConvNeXt-Small** (`convnext_small.fb_in22k_ft_in1k`) dari *pre-trained* ImageNet-22k. Namun jejak generator deepfake sering lolos dari pengamatan spasial biasa, sehingga saya menambahkan cabang frekuensi menggunakan **Fast Fourier Transform (FFT) 2D Log-Magnitude** dan **3D Convolutional Neural Network** untuk menangkap anomali frekuensi tinggi dan distorsi spektral.
+3. **Model Temporal:** Karena video bukan sekadar kumpulan gambar diam, saya memakai **3-Layer Transformer Encoder** dengan *Positional Embedding* dan *CLS Token* untuk membaca konsistensi gerakan antarframe, kedipan mata, serta perubahan ekspresi mikro dari waktu ke waktu.
+4. **Generalisasi Lintas Domain:** Untuk mengatasi penurunan performa lintas dataset, saya menerapkan **Domain-Adversarial Neural Network (DANN)** dengan **Gradient Reversal Layer (GRL)** dan melatihnya lintas empat dataset benchmark: **Celeb-DF**, **FaceForensics++ (FF++)**, **FaceShifter**, dan **DFDC**. Tujuannya agar fitur yang dipelajari model bersifat *domain-invariant*.
+5. **Kalibrasi dan Penjelasan Hasil:** Probabilitas mentah dari neural network sering kali terlalu percaya diri. Saya menerapkan **Temperature Scaling (T = 4.2892)** agar *confidence score* lebih terkalibrasi, memadukannya dengan **Rule-Based Expert System** untuk menyaring *false positives*, lalu menyusun **Dynamic Indonesian Wording Generator** agar keluaran akhirnya berupa narasi Bahasa Indonesia yang jelas bagi jurnalis.
 
----
+## Hasil dan Hal yang Saya Pelajari
 
-## 🔬 Arsitektur Utama (Hybrid Model)
-
-Model dirancang dengan pendekatan multi-domain hybrid untuk menangkap jejak manipulasi visual dari berbagai dimensi:
-
-### 1. Ekstraksi Wajah (Preprocessing)
-* Menggunakan **MTCNN (Multi-task Cascaded Convolutional Networks)** yang diakselerasi GPU.
-* Dilengkapi mekanisme *Fallback & Relaxed Detection* untuk memastikan deteksi wajah tetap stabil pada frame dengan pencahayaan ekstrem, sudut ekstrem, atau gerakan cepat.
-
-### 2. Cabang Spasial (Spatial Branch)
-* Menggunakan **ConvNeXt-Small** (`convnext_small.fb_in22k_ft_in1k`) yang di-*fine-tune* dari pre-trained ImageNet-22k.
-* Bertugas mengekstraksi representasi tekstur wajah dan artefak visual spasial beresolusi tinggi pada tiap frame.
-
-### 3. Cabang Frekuensi (Frequency Branch)
-* Mengaplikasikan **Fast Fourier Transform (FFT) 2D Log-Magnitude** yang dipadukan dengan **3D Convolutional Neural Network**.
-* Mampu mendeteksi pola anomali frekuensi tinggi dan distorsi spektral yang tidak tampak kasat mata namun selalu ditinggalkan oleh algoritma generator deepfake (*generative artifacts*).
-
-### 4. Model Temporal (Temporal Dynamics)
-* Menggunakan **3-Layer Transformer Encoder** yang dilengkapi *Positional Embedding* dan *CLS Token*.
-* Menganalisis konsistensi pergerakan antarfram, kedipan mata, serta perubahan ekspresi wajah mikro dari waktu ke waktu.
-
-### 5. Domain Generalization (DANN)
-* Menerapkan **Domain-Adversarial Neural Network (DANN)** dengan **Gradient Reversal Layer (GRL)**.
-* Dilatih lintas 4 domain dataset benchmark terkemuka: **Celeb-DF**, **FaceForensics++ (FF++)**, **FaceShifter**, dan **DFDC**.
-* Menghasilkan representasi fitur yang bersifat *domain-invariant* sehingga model tetap akurat pada video di luar data pelatihan.
-
-### 6. Post-Processing & Decision Engine
-* **Temperature Scaling (T = 4.2892):** Mengkalibrasi nilai probabilitas output model agar tingkat kepercayaan (*confidence score*) merepresentasikan akurasi yang sebenarnya secara terpercaya.
-* **Rule-Based Expert System:** Sistem pakar berbasis aturan untuk menyaring *false positives* dan mempertimbangkan kondisi rekaman video.
-* **Dynamic Indonesian Wording Generator:** Menghasilkan narasi penjelasan hasil verifikasi dalam Bahasa Indonesia yang mudah dipahami oleh jurnalis non-teknis.
-
----
-
-## 💻 Spesifikasi Hardware Pelatihan & Evaluasi
-
-* **GPU:** NVIDIA GeForce RTX 4050 Laptop GPU (CUDA 12.x)
-* **Sistem Operasi:** Windows 11 (Architecture: x86_64)
-* **Framework:** PyTorch, Torchvision, OpenCV, NumPy, SciPy
-
----
-
-## 📊 Hasil Penelitian & Evaluasi
-
-* **Rata-rata Skor AUC:** **0.9238** pada evaluasi pengujian lintas dataset (*cross-dataset evaluation*).
-* **Generalisasi:** Menunjukkan ketahanan tinggi terhadap kompresi media sosial, perubahan resolusi, dan noise visual.
+Pada evaluasi pengujian lintas dataset (*cross-dataset evaluation*), model ini mencapai **rata-rata skor AUC 0.9238** dan tetap stabil menghadapi kompresi media sosial, perubahan resolusi, serta *noise* visual. Dari penelitian ini, saya belajar bahwa menggabungkan sinyal spasial, frekuensi, dan temporal—lalu mengkalibrasi probabilitasnya sebelum disajikan ke pengguna—membantu model tetap stabil dibanding hanya mengejar skor di satu dataset saja.
